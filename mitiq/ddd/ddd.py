@@ -5,14 +5,19 @@
 
 """High-level digital dynamical decoupling (DDD) tools."""
 
+from __future__ import annotations
+
 from collections.abc import Callable
 from functools import partial, wraps
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
-from mitiq import QPROGRAM, Executor, Observable, QuantumResult
+from mitiq import Executor, Observable, QuantumResult
 from mitiq.ddd.insertion import insert_ddd_sequences
+
+if TYPE_CHECKING:
+    from mitiq import QPROGRAM
 
 
 def execute_with_ddd(

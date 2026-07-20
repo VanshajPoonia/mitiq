@@ -5,19 +5,23 @@
 
 """Functions for finding optimal representations given a noisy basis."""
 
+from __future__ import annotations
+
 import functools
-from typing import cast
+from typing import TYPE_CHECKING, cast
 
 import numpy as np
 import numpy.typing as npt
 from cirq import kraus
 from scipy.optimize import LinearConstraint, minimize
 
-from mitiq import QPROGRAM
 from mitiq.interface import convert_to_mitiq
 from mitiq.pec.channels import kraus_to_super
 from mitiq.pec.types import NoisyOperation, OperationRepresentation
 from mitiq.utils import matrix_to_vector
+
+if TYPE_CHECKING:
+    from mitiq import QPROGRAM
 
 
 def minimize_one_norm(

@@ -5,11 +5,13 @@
 
 """Classes corresponding to different zero-noise extrapolation methods."""
 
+from __future__ import annotations
+
 import warnings
 from abc import ABC, abstractmethod
 from collections.abc import Callable, Sequence
 from copy import deepcopy
-from typing import Any, TypeAlias, cast
+from typing import TYPE_CHECKING, Any, TypeAlias, cast
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -19,10 +21,13 @@ from matplotlib.figure import Figure
 from numpy.exceptions import RankWarning
 from scipy.optimize import OptimizeWarning, curve_fit
 
-from mitiq import QPROGRAM, QuantumResult
+from mitiq import QuantumResult
 from mitiq.executor import Executor
 from mitiq.interface import accept_any_qprogram_as_input
 from mitiq.observable import Observable
+
+if TYPE_CHECKING:
+    from mitiq import QPROGRAM
 from mitiq.zne.scaling import fold_gates_at_random
 
 ExtrapolationResult: TypeAlias = (

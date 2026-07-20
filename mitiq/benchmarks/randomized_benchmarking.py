@@ -10,6 +10,10 @@
 
 """Functions for generating randomized benchmarking circuits."""
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 import cirq
 import numpy as np
 from cirq.experiments.qubit_characterizations import (
@@ -20,8 +24,10 @@ from cirq.experiments.qubit_characterizations import (
     _two_qubit_clifford_matrices,
 )
 
-from mitiq import QPROGRAM
 from mitiq.interface import convert_from_mitiq
+
+if TYPE_CHECKING:
+    from mitiq import QPROGRAM
 
 
 def generate_rb_circuits(

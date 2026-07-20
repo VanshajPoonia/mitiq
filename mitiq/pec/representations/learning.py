@@ -5,13 +5,15 @@
 """Functions to calculate parameters for depolarizing noise and biased noise
 models via a learning-based technique."""
 
-from typing import Any
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 import numpy.typing as npt
 from scipy.optimize import minimize
 
-from mitiq import QPROGRAM, Executor, Observable
+from mitiq import Executor, Observable
 from mitiq.cdr import generate_training_circuits
 from mitiq.pec import execute_with_pec
 from mitiq.pec.representations.biased_noise import (
@@ -20,6 +22,9 @@ from mitiq.pec.representations.biased_noise import (
 from mitiq.pec.representations.depolarizing import (
     represent_operation_with_local_depolarizing_noise,
 )
+
+if TYPE_CHECKING:
+    from mitiq import QPROGRAM
 
 
 def learn_biased_noise_parameters(

@@ -5,17 +5,22 @@
 
 """Functions for layer-wise unitary folding on supported circuits."""
 
+from __future__ import annotations
+
 from collections.abc import Callable
 from copy import deepcopy
+from typing import TYPE_CHECKING
 
 import cirq
 import numpy as np
 from cirq import Moment, inverse
 
-from mitiq import QPROGRAM
 from mitiq.interface import accept_qprogram_and_validate
 from mitiq.utils import _append_measurements, _pop_measurements
 from mitiq.zne.scaling.folding import _check_foldable
+
+if TYPE_CHECKING:
+    from mitiq import QPROGRAM
 
 
 @accept_qprogram_and_validate

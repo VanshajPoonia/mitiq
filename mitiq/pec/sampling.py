@@ -5,15 +5,16 @@
 
 """Tools for sampling from the noisy representations of ideal operations."""
 
+from __future__ import annotations
+
 import warnings
 from collections.abc import Sequence
 from copy import deepcopy
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import cirq
 import numpy as np
 
-from mitiq import QPROGRAM
 from mitiq.interface import (
     accept_qprogram_and_validate,
     convert_from_mitiq,
@@ -21,6 +22,9 @@ from mitiq.interface import (
 )
 from mitiq.pec.types import OperationRepresentation
 from mitiq.utils import _equal
+
+if TYPE_CHECKING:
+    from mitiq import QPROGRAM
 
 
 def sample_sequence(

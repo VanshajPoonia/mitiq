@@ -5,14 +5,18 @@
 
 """Functions for generating rotated randomized benchmarking circuits."""
 
-from typing import cast
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, cast
 
 import cirq
 import numpy as np
 
-from mitiq import QPROGRAM
 from mitiq.benchmarks import generate_rb_circuits
 from mitiq.interface import convert_from_mitiq
+
+if TYPE_CHECKING:
+    from mitiq import QPROGRAM
 
 
 def generate_rotated_rb_circuits(

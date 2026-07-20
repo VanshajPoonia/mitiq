@@ -11,6 +11,8 @@ mitiq.interface.mitiq_[package], where [package] is any supported package that
 interfaces with Mitiq (see mitiq.SUPPORTED_PROGRAM_TYPES).
 """
 
+import subprocess
+import sys
 from types import UnionType
 from typing import Union, get_origin
 
@@ -31,6 +33,41 @@ def test_import():
         )
     else:
         assert mitiq.QPROGRAM is Circuit
+
+
+def test_import_does_not_eagerly_import_optional_frontends():
+    """``import mitiq`` should not import any of the optional quantum SDKs
+    (Qiskit, pyQuil, Braket, PennyLane, Qibo, ...), even when they are
+    installed. They should only be imported once a user actually accesses
+    ``mitiq.QPROGRAM``/``mitiq.SUPPORTED_PROGRAM_TYPES`` or converts a
+    circuit from/to one of those frontends.
+
+    See https://github.com/unitaryfoundation/mitiq/issues/2865.
+    """
+    optional_frontends = [
+        "qiskit",
+        "pyquil",
+        "braket",
+        "pennylane",
+        "qibo",
+        "openqasm3",
+    ]
+    # Run in a fresh interpreter so nothing else has imported these first.
+    script = f"""
+import sys
+import mitiq
+
+loaded = [p for p in {optional_frontends!r} if p in sys.modules]
+print(",".join(loaded))
+"""
+    result = subprocess.run(
+        [sys.executable, "-c", script],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    imported = [pkg for pkg in result.stdout.strip().split(",") if pkg]
+    assert imported == [], f"import mitiq eagerly imported: {imported}"
 
 
 # TODO: More tests wanted!

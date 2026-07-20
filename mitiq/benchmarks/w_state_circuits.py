@@ -6,11 +6,17 @@
 """Functions for creating a linear complexity W-state benchmarking circuit
 as defined in :cite:`Cruz_2019_Efficient`."""
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 import cirq
 import numpy as np
 
-from mitiq import QPROGRAM
 from mitiq.interface import convert_from_mitiq
+
+if TYPE_CHECKING:
+    from mitiq import QPROGRAM
 
 
 def generate_w_circuit(

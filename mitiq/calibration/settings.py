@@ -3,17 +3,22 @@
 # This source code is licensed under the GPL license (v3) found in the
 # LICENSE file in the root directory of this source tree.
 
+from __future__ import annotations
+
 from collections.abc import Callable
 from dataclasses import asdict, dataclass
 from enum import Enum, auto
 from functools import partial
-from typing import Any, cast
+from typing import TYPE_CHECKING, Any, cast
 
 import cirq
 import networkx as nx
 import numpy as np
 
-from mitiq import QPROGRAM, SUPPORTED_PROGRAM_TYPES, Executor
+from mitiq import Executor
+
+if TYPE_CHECKING:
+    from mitiq import QPROGRAM, SUPPORTED_PROGRAM_TYPES
 from mitiq.benchmarks import (
     generate_ghz_circuit,
     generate_mirror_circuit,

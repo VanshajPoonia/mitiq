@@ -3,18 +3,23 @@
 # This source code is licensed under the GPL license (v3) found in the
 # LICENSE file in the root directory of this source tree.
 
+from __future__ import annotations
+
 from collections import Counter
 from collections.abc import Sequence
-from typing import Any, cast
+from typing import TYPE_CHECKING, Any, cast
 
 import cirq
 import numpy as np
 import numpy.typing as npt
 
-from mitiq import QPROGRAM, MeasurementResult
+from mitiq import MeasurementResult
 from mitiq.interface import atomic_converter
 from mitiq.typing import Numeric
 from mitiq.utils import _cirq_pauli_to_string
+
+if TYPE_CHECKING:
+    from mitiq import QPROGRAM
 
 
 class PauliString:

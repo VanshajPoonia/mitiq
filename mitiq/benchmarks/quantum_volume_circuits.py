@@ -13,7 +13,10 @@ Cirq implementation of quantum volume circuits:
 cirq-core/cirq/contrib/quantum_volume/quantum_volume.py
 """
 
+from __future__ import annotations
+
 from collections.abc import Sequence
+from typing import TYPE_CHECKING
 
 from cirq import decompose as cirq_decompose
 from cirq.circuits import Circuit
@@ -24,8 +27,11 @@ from cirq.contrib.quantum_volume import (
 from cirq.value import big_endian_int_to_bits
 from numpy import random
 
-from mitiq import QPROGRAM, Bitstring
+from mitiq import Bitstring
 from mitiq.interface import convert_from_mitiq
+
+if TYPE_CHECKING:
+    from mitiq import QPROGRAM
 
 
 def generate_quantum_volume_circuit(

@@ -3,18 +3,23 @@
 # This source code is licensed under the GPL license (v3) found in the
 # LICENSE file in the root directory of this source tree.
 
+from __future__ import annotations
+
 import copy
 from collections import defaultdict
 from collections.abc import Callable, Iterable
-from typing import Any, cast
+from typing import TYPE_CHECKING, Any, cast
 
 import cirq
 import numpy as np
 import numpy.typing as npt
 
-from mitiq import QPROGRAM, MeasurementResult, QuantumResult
+from mitiq import MeasurementResult, QuantumResult
 from mitiq.observable.pauli import PauliString, PauliStringCollection
 from mitiq.typing import Numeric
+
+if TYPE_CHECKING:
+    from mitiq import QPROGRAM
 
 
 class Observable:

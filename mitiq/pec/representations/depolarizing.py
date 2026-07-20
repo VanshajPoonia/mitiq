@@ -4,8 +4,11 @@
 # LICENSE file in the root directory of this source tree.
 """Functions related to representations with depolarizing noise."""
 
+from __future__ import annotations
+
 import copy
 from itertools import product
+from typing import TYPE_CHECKING
 
 import numpy as np
 import numpy.typing as npt
@@ -20,11 +23,13 @@ from cirq import (
     kraus,
 )
 
-from mitiq import QPROGRAM
 from mitiq.interface.conversions import (
     append_cirq_circuit_to_qprogram,
     convert_to_mitiq,
 )
+
+if TYPE_CHECKING:
+    from mitiq import QPROGRAM
 from mitiq.pec.types import NoisyOperation, OperationRepresentation
 from mitiq.utils import arbitrary_tensor_product
 

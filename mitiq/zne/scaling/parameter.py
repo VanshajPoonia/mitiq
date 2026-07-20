@@ -3,9 +3,11 @@
 # This source code is licensed under the GPL license (v3) found in the
 # LICENSE file in the root directory of this source tree.
 
+from __future__ import annotations
+
 import copy
 from collections.abc import Callable
-from typing import cast
+from typing import TYPE_CHECKING, cast
 
 import numpy as np
 from cirq import (
@@ -22,8 +24,10 @@ from cirq import (
     ZPowGate,
 )
 
-from mitiq import QPROGRAM
 from mitiq.interface import accept_qprogram_and_validate
+
+if TYPE_CHECKING:
+    from mitiq import QPROGRAM
 
 
 class GateTypeException(Exception):

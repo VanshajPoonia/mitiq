@@ -5,18 +5,23 @@
 
 """Readout Confusion Inversion."""
 
+from __future__ import annotations
+
 from collections.abc import Callable, Sequence
 from functools import wraps
 from types import MethodType
-from typing import cast
+from typing import TYPE_CHECKING, cast
 
 import numpy as np
 import numpy.typing as npt
 
-from mitiq import QPROGRAM, MeasurementResult
+from mitiq import MeasurementResult
 from mitiq.executor.executor import Executor
 from mitiq.observable.observable import Observable
 from mitiq.rem.inverse_confusion_matrix import mitigate_measurements
+
+if TYPE_CHECKING:
+    from mitiq import QPROGRAM
 
 
 def execute_with_rem(
@@ -144,7 +149,7 @@ def rem_decorator(
             inverse_confusion_matrix=inverse_confusion_matrix,
         )
         return cast(
-            Callable[[QPROGRAM], MeasurementResult],
+            "Callable[[QPROGRAM], MeasurementResult]",
             mitigated_executor,
         )
 

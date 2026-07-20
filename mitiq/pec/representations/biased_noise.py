@@ -4,15 +4,20 @@
 # LICENSE file in the root directory of this source tree.
 """Function to generate representations with biased noise."""
 
+from __future__ import annotations
+
 import copy
+from typing import TYPE_CHECKING
 
 from cirq import Circuit, Operation, X, Y, Z
 
-from mitiq import QPROGRAM
 from mitiq.interface.conversions import (
     append_cirq_circuit_to_qprogram,
     convert_to_mitiq,
 )
+
+if TYPE_CHECKING:
+    from mitiq import QPROGRAM
 from mitiq.pec import NoisyOperation, OperationRepresentation
 
 

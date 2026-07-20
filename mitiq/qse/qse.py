@@ -6,14 +6,20 @@
 
 """High-level Quantum Susbapce Expansion tools."""
 
+from __future__ import annotations
+
 from collections.abc import Callable, Sequence
 from functools import wraps
+from typing import TYPE_CHECKING
 
-from mitiq import QPROGRAM, Executor, Observable, PauliString, QuantumResult
+from mitiq import Executor, Observable, PauliString, QuantumResult
 from mitiq.qse.qse_utils import (
     get_expectation_value_for_observable,
     get_projector,
 )
+
+if TYPE_CHECKING:
+    from mitiq import QPROGRAM
 
 
 def execute_with_qse(

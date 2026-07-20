@@ -5,16 +5,21 @@
 
 """Tools to determine slack windows in circuits and to insert DDD sequences."""
 
+from __future__ import annotations
+
 from collections.abc import Callable
+from typing import TYPE_CHECKING
 
 import cirq
 import numpy as np
 import numpy.typing as npt
 from cirq import Circuit, I, LineQubit, synchronize_terminal_measurements
 
-from mitiq import QPROGRAM
 from mitiq.interface import accept_qprogram_and_validate
 from mitiq.interface.conversions import convert_to_mitiq
+
+if TYPE_CHECKING:
+    from mitiq import QPROGRAM
 
 
 def _get_circuit_mask(circuit: Circuit) -> npt.NDArray[np.int64]:

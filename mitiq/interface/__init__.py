@@ -47,3 +47,9 @@ def __getattr__(name: str) -> ModuleType:
         globals()[name] = module
         return module
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
+
+def __dir__() -> list[str]:
+    # Keep the lazily-loaded submodules visible to dir() and tab-completion.
+    # _SUBMODULES may overlap globals() once a submodule has been loaded.
+    return list(set(globals()) | _SUBMODULES)

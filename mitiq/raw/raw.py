@@ -5,9 +5,15 @@
 
 """Run experiments without error mitigation."""
 
-from collections.abc import Callable
+from __future__ import annotations
 
-from mitiq import QPROGRAM, Executor, Observable, QuantumResult
+from collections.abc import Callable
+from typing import TYPE_CHECKING
+
+from mitiq import Executor, Observable, QuantumResult
+
+if TYPE_CHECKING:
+    from mitiq import QPROGRAM
 
 
 def execute(

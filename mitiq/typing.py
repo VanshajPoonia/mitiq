@@ -18,7 +18,7 @@ from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass
 from enum import Enum, EnumMeta
-from typing import Any, TypeAlias, Union, cast
+from typing import TYPE_CHECKING, Any, TypeAlias, Union, cast
 
 import numpy as np
 import numpy.typing as npt
@@ -40,65 +40,141 @@ class EnhancedEnum(Enum, metaclass=EnhancedEnumMeta):
         return [member.name.lower() for member in cls]
 
 
-try:
-    from pyquil import Program as _Program
-except ImportError:  # pragma: no cover
-    _Program = _Circuit  # type: ignore
-
-try:
-    from qiskit import QuantumCircuit as _QuantumCircuit
-except ImportError:  # pragma: no cover
-    _QuantumCircuit = _Circuit
-
-try:
+# QPROGRAM and SUPPORTED_PROGRAM_TYPES depend on the optional quantum SDKs
+# (Qiskit, pyQuil, Braket, ...). They are built lazily at runtime by
+# _build_program_types() so that `import mitiq` doesn't import every SDK a
+# user happens to have installed. Under TYPE_CHECKING we import the SDKs
+# directly instead, so type checkers still see the real union and enum.
+if TYPE_CHECKING:
     from braket.circuits import Circuit as _BKCircuit
-except ImportError:  # pragma: no cover
-    _BKCircuit = _Circuit
-
-try:
     from pennylane.tape import QuantumTape as _QuantumTape
-except ImportError:  # pragma: no cover
-    _QuantumTape = _Circuit
-
-try:
+    from pyquil import Program as _Program
     from qibo.models.circuit import Circuit as _QiboCircuit
-except ImportError:  # pragma: no cover
-    _QiboCircuit = _Circuit
+    from qiskit import QuantumCircuit as _QuantumCircuit
 
-try:
-    from openqasm3.ast import Program
+    # At runtime OpenQASM circuits are a str subclass with a copy() method
+    # (QasmStringType, defined below), not openqasm3.ast.Program.
+    class _OpenQASMCircuit(str):
+        def copy(self) -> "_OpenQASMCircuit": ...
 
-    class QasmStringType(str):
-        __module__ = Program.__module__
+    QPROGRAM: TypeAlias = Union[
+        _Circuit,
+        _Program,
+        _QuantumCircuit,
+        _BKCircuit,
+        _QuantumTape,
+        _QiboCircuit,
+        _OpenQASMCircuit,
+    ]
 
-        def copy(self) -> "QasmStringType":
-            return self
-
-    _OpenQASMCircuit = QasmStringType
-except ImportError:  # pragma: no cover
-    _OpenQASMCircuit = _Circuit  # type: ignore
-
-# Supported + installed quantum programs.
-QPROGRAM: TypeAlias = Union[
-    _Circuit,
-    _Program,
-    _QuantumCircuit,
-    _BKCircuit,
-    _QuantumTape,
-    _QiboCircuit,
-    _OpenQASMCircuit,
-]
+    class SUPPORTED_PROGRAM_TYPES(EnhancedEnum):
+        BRAKET = _BKCircuit
+        CIRQ = _Circuit
+        PENNYLANE = _QuantumTape
+        PYQUIL = _Program
+        QIBO = _QiboCircuit
+        QISKIT = _QuantumCircuit
+        OPENQASM = _OpenQASMCircuit
 
 
-# Supported quantum programs.
-class SUPPORTED_PROGRAM_TYPES(EnhancedEnum):
-    BRAKET = _BKCircuit
-    CIRQ = _Circuit
-    PENNYLANE = _QuantumTape
-    PYQUIL = _Program
-    QIBO = _QiboCircuit
-    QISKIT = _QuantumCircuit
-    OPENQASM = _OpenQASMCircuit
+def _build_program_types() -> dict[str, Any]:
+    """Import whichever optional quantum SDKs are installed and build the
+    QPROGRAM union, the SUPPORTED_PROGRAM_TYPES enum, and QasmStringType.
+
+    Called once, the first time one of those names is accessed via the
+    module ``__getattr__`` below.
+    """
+    try:
+        from pyquil import Program as _Program
+    except ImportError:  # pragma: no cover
+        _Program = _Circuit  # type: ignore
+
+    try:
+        from qiskit import QuantumCircuit as _QuantumCircuit
+    except ImportError:  # pragma: no cover
+        _QuantumCircuit = _Circuit
+
+    try:
+        from braket.circuits import Circuit as _BKCircuit
+    except ImportError:  # pragma: no cover
+        _BKCircuit = _Circuit
+
+    try:
+        from pennylane.tape import QuantumTape as _QuantumTape
+    except ImportError:  # pragma: no cover
+        _QuantumTape = _Circuit
+
+    try:
+        from qibo.models.circuit import Circuit as _QiboCircuit
+    except ImportError:  # pragma: no cover
+        _QiboCircuit = _Circuit
+
+    types: dict[str, Any] = {}
+    try:
+        from openqasm3.ast import Program
+
+        class QasmStringType(str):
+            __module__ = Program.__module__
+            __qualname__ = "QasmStringType"
+
+            def copy(self) -> "QasmStringType":
+                return self
+
+        _OpenQASMCircuit = QasmStringType
+        types["QasmStringType"] = QasmStringType
+    except ImportError:  # pragma: no cover
+        _OpenQASMCircuit = _Circuit  # type: ignore
+
+    class SUPPORTED_PROGRAM_TYPES(EnhancedEnum):
+        BRAKET = _BKCircuit
+        CIRQ = _Circuit
+        PENNYLANE = _QuantumTape
+        PYQUIL = _Program
+        QIBO = _QiboCircuit
+        QISKIT = _QuantumCircuit
+        OPENQASM = _OpenQASMCircuit
+
+    # Built inside this function but reachable at ``mitiq.typing`` via the
+    # module ``__getattr__``, so fix up ``__qualname__`` to keep the enum
+    # (and its members) picklable, as it was when defined at module level.
+    SUPPORTED_PROGRAM_TYPES.__qualname__ = "SUPPORTED_PROGRAM_TYPES"
+
+    types["QPROGRAM"] = Union[
+        _Circuit,
+        _Program,
+        _QuantumCircuit,
+        _BKCircuit,
+        _QuantumTape,
+        _QiboCircuit,
+        _OpenQASMCircuit,  # type: ignore[valid-type]
+    ]
+    types["SUPPORTED_PROGRAM_TYPES"] = SUPPORTED_PROGRAM_TYPES
+    return types
+
+
+_LAZY_NAMES = ("QPROGRAM", "SUPPORTED_PROGRAM_TYPES", "QasmStringType")
+
+_program_types: dict[str, Any] | None = None
+
+
+def __getattr__(name: str) -> Any:
+    if name not in _LAZY_NAMES:
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
+    global _program_types
+    if _program_types is None:
+        _program_types = _build_program_types()
+
+    try:
+        return _program_types[name]
+    except KeyError:  # openqasm3 not installed
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
+
+def __dir__() -> list[str]:
+    # Keep the lazily-exposed names visible to dir() and tab-completion,
+    # which don't trigger __getattr__ on their own.
+    return [*globals(), *_LAZY_NAMES]
 
 
 # Define MeasurementResult, a result obtained by measuring qubits on a quantum

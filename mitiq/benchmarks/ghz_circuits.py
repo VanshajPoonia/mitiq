@@ -5,10 +5,16 @@
 
 """Functions for creating GHZ circuits for benchmarking purposes."""
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 import cirq
 
-from mitiq import QPROGRAM
 from mitiq.interface import convert_from_mitiq
+
+if TYPE_CHECKING:
+    from mitiq import QPROGRAM
 
 
 def generate_ghz_circuit(

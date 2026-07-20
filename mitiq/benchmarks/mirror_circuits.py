@@ -7,13 +7,20 @@
 :cite:`Proctor_2021_NatPhys` for benchmarking quantum computers
 (with error mitigation)."""
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 import cirq
 import networkx as nx
 from cirq.experiments.qubit_characterizations import _single_qubit_cliffords
 from numpy import random
 
-from mitiq import QPROGRAM, Bitstring
+from mitiq import Bitstring
 from mitiq.interface import convert_from_mitiq
+
+if TYPE_CHECKING:
+    from mitiq import QPROGRAM
 
 single_q_cliffords = _single_qubit_cliffords()
 cliffords = single_q_cliffords.c1_in_xy

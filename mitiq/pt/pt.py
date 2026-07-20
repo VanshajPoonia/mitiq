@@ -3,16 +3,20 @@
 # This source code is licensed under the GPL license (v3) found in the
 # LICENSE file in the root directory of this source tree.
 
-import importlib.util
+from __future__ import annotations
+
 import random
 from collections.abc import Callable
 from functools import singledispatch
+from typing import TYPE_CHECKING, Any
 
 import cirq
 from cirq import Circuit as _Circuit
 
-from mitiq import QPROGRAM
 from mitiq.interface import accept_qprogram_and_validate
+
+if TYPE_CHECKING:
+    from mitiq import QPROGRAM
 
 # P, Q, R, S from https://arxiv.org/pdf/2301.02690.pdf
 CNOT_twirling_gates = [
@@ -108,10 +112,17 @@ def add_noise_to_two_qubit_gates(
     return _add_noise_to_two_qubit_gates(circuit, noise_name, **kwargs)
 
 
+# PennyLane tapes are handled here rather than with a dispatch registration,
+# so that PennyLane is only imported when a PennyLane circuit is actually
+# passed in (registering a handler would require importing it up front).
 @singledispatch
 def _add_noise_to_two_qubit_gates(
     circuit: QPROGRAM, noise_name: str, **kwargs: float
 ) -> QPROGRAM:
+    if "pennylane" in type(circuit).__module__:
+        return _add_noise_to_two_qubit_gates_pennylane(
+            circuit, noise_name, **kwargs
+        )
     raise NotImplementedError(
         f"Cannot add noise to Circuit of type {type(circuit)}."
     )
@@ -135,33 +146,48 @@ def _cirq(circuit: _Circuit, noise_name: str, **kwargs: float) -> _Circuit:
     return noisy_circuit
 
 
-if importlib.util.find_spec("pennylane") is not None:
+def _pennylane_noise_ops() -> dict[str, Callable[..., Any]]:
+    """Maps noise names to the PennyLane channels implementing them."""
     import pennylane as qml
-    from pennylane.tape import QuantumTape
 
-    PENNYLANE_NOISE_OP = {
+    return {
         "bit-flip": qml.BitFlip,
         "depolarize": qml.DepolarizingChannel,
     }
 
-    @_add_noise_to_two_qubit_gates.register
-    def _pennylane(
-        circuit: QuantumTape, noise_name: str, **kwargs: float
-    ) -> QuantumTape:
-        new_ops = []
-        noise_function = PENNYLANE_NOISE_OP[noise_name]
 
-        noisy_gates = ["CNOT", "CZ"]
-        for op in circuit:
-            new_ops.append(op)
-            if op.name in noisy_gates:
-                for wire in op.wires:
-                    noise_op = noise_function(**kwargs, wires=wire)
-                    new_ops.append(noise_op)
+def _add_noise_to_two_qubit_gates_pennylane(
+    circuit: Any, noise_name: str, **kwargs: float
+) -> Any:
+    """Adds noise after the CNOT and CZ gates of a PennyLane tape."""
+    from pennylane.tape import QuantumTape
 
-        return QuantumTape(
-            ops=new_ops, measurements=circuit.measurements, shots=circuit.shots
-        )
+    new_ops = []
+    noise_function = _pennylane_noise_ops()[noise_name]
+
+    noisy_gates = ["CNOT", "CZ"]
+    for op in circuit:
+        new_ops.append(op)
+        if op.name in noisy_gates:
+            for wire in op.wires:
+                noise_op = noise_function(**kwargs, wires=wire)
+                new_ops.append(noise_op)
+
+    return QuantumTape(
+        ops=new_ops, measurements=circuit.measurements, shots=circuit.shots
+    )
+
+
+def __getattr__(name: str) -> Any:
+    # PENNYLANE_NOISE_OP used to be a module global; expose it lazily so that
+    # importing this module doesn't import PennyLane.
+    if name == "PENNYLANE_NOISE_OP":
+        return _pennylane_noise_ops()
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
+
+def __dir__() -> list[str]:
+    return [*globals(), "PENNYLANE_NOISE_OP"]
 
 
 def twirl_CNOT_gates(circuit: QPROGRAM, num_circuits: int) -> list[QPROGRAM]:

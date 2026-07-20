@@ -5,15 +5,20 @@
 
 """High-level probabilistic error cancellation tools."""
 
+from __future__ import annotations
+
 import warnings
 from collections.abc import Callable, Iterable, Sequence
 from functools import wraps
-from typing import Any, cast
+from typing import TYPE_CHECKING, Any, cast
 
 import numpy as np
 
-from mitiq import QPROGRAM, Executor, Observable, QuantumResult
+from mitiq import Executor, Observable, QuantumResult
 from mitiq.pec import OperationRepresentation, sample_circuit
+
+if TYPE_CHECKING:
+    from mitiq import QPROGRAM
 
 
 class LargeSampleWarning(Warning):

@@ -5,14 +5,16 @@
 
 """API for using Clifford Data Regression (CDR) error mitigation."""
 
+from __future__ import annotations
+
 from collections.abc import Callable, Sequence
 from functools import wraps
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 from scipy.optimize import curve_fit
 
-from mitiq import QPROGRAM, Executor, Observable, QuantumResult
+from mitiq import Executor, Observable, QuantumResult
 from mitiq.cdr import (
     generate_training_circuits,
     linear_fit_function,
@@ -20,6 +22,9 @@ from mitiq.cdr import (
 )
 from mitiq.cdr.clifford_utils import is_clifford
 from mitiq.zne.scaling import fold_gates_at_random
+
+if TYPE_CHECKING:
+    from mitiq import QPROGRAM
 
 
 def execute_with_cdr(

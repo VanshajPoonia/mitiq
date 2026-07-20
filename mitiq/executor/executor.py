@@ -6,20 +6,26 @@
 """Defines utilities for efficiently running collections of circuits generated
 by error mitigation techniques to compute expectation values."""
 
+from __future__ import annotations
+
+import functools
 import inspect
 import typing
 import warnings
 from collections import Counter
 from collections.abc import Callable, Iterable, Sequence
-from typing import Any, List, Tuple, cast, get_args
+from typing import TYPE_CHECKING, Any, List, Tuple, cast, get_args
 
 import numpy as np
 import numpy.typing as npt
 
-from mitiq import QPROGRAM, MeasurementResult, QuantumResult
+from mitiq import MeasurementResult, QuantumResult
 from mitiq.interface import convert_from_mitiq, convert_to_mitiq
 from mitiq.observable.observable import Observable
 from mitiq.observable.pauli import PauliString
+
+if TYPE_CHECKING:
+    from mitiq import QPROGRAM
 
 DensityMatrixLike = [
     np.ndarray,
@@ -55,6 +61,33 @@ MeasurementResultLike = [
 ]
 
 
+def _resolve_return_type(executor: Callable[..., Any]) -> Any:
+    """Return the executor's return-type annotation as a concrete type.
+
+    ``typing.get_type_hints`` turns stringized (PEP 563) annotations back
+    into real types, but it resolves *all* of a callable's annotations at
+    once and so fails with ``NameError`` when any parameter is annotated with
+    a name that only exists under ``TYPE_CHECKING`` (such as ``QPROGRAM``),
+    or with ``TypeError`` on callables it cannot introspect. In that case
+    fall back to resolving just the return annotation, which is all we need.
+    """
+    try:
+        return typing.get_type_hints(executor).get("return")
+    except (NameError, TypeError):
+        pass
+
+    func = executor
+    while isinstance(func, functools.partial):
+        func = func.func
+    return_type = inspect.getfullargspec(func).annotations.get("return")
+    if isinstance(return_type, str):
+        try:
+            return eval(return_type, getattr(func, "__globals__", {}))
+        except NameError:
+            pass
+    return return_type
+
+
 class Executor:
     """Tool for efficiently scheduling/executing quantum programs and storing
     the results.
@@ -73,21 +106,7 @@ class Executor:
         max_batch_size: int = 75,
     ) -> None:
         self._executor = executor
-
-        # Resolve the executor's return-type annotation. ``get_type_hints``
-        # evaluates stringized (PEP 563) annotations back into concrete types,
-        # so executors defined in modules using
-        # ``from __future__ import annotations`` are still detected correctly.
-        # It evaluates *all* annotations, so it raises ``NameError`` when any
-        # of them is an unresolvable forward reference (e.g. a name imported
-        # only under ``typing.TYPE_CHECKING``) and ``TypeError`` on some
-        # callables it cannot introspect. In those cases fall back to the raw
-        # (possibly stringized) annotations, preserving the previous behavior.
-        try:
-            executor_annotation = typing.get_type_hints(executor)
-        except (NameError, TypeError):
-            executor_annotation = inspect.getfullargspec(executor).annotations
-        self._executor_return_type = executor_annotation.get("return")
+        self._executor_return_type = _resolve_return_type(executor)
         self._max_batch_size = max_batch_size
 
         self._executed_circuits: list[QPROGRAM] = []

@@ -5,15 +5,21 @@
 
 """Functions for computing the projector for subspace expansion."""
 
+from __future__ import annotations
+
 from collections.abc import Callable, Sequence
 from itertools import product
+from typing import TYPE_CHECKING
 
 import numpy as np
 import numpy.typing as npt
 from numpy.linalg import pinv
 from scipy.linalg import eigh
 
-from mitiq import QPROGRAM, Executor, Observable, PauliString, QuantumResult
+from mitiq import Executor, Observable, PauliString, QuantumResult
+
+if TYPE_CHECKING:
+    from mitiq import QPROGRAM
 
 
 def get_projector(

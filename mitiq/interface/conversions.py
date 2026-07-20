@@ -5,9 +5,12 @@
 
 """Functions for converting to/from Mitiq's internal circuit representation."""
 
+from __future__ import annotations
+
 from collections.abc import Callable, Collection
 from functools import wraps
 from typing import (
+    TYPE_CHECKING,
     Any,
     Concatenate,
     ParamSpec,
@@ -17,7 +20,8 @@ from typing import (
 
 import cirq
 
-from mitiq import QPROGRAM, SUPPORTED_PROGRAM_TYPES
+if TYPE_CHECKING:
+    from mitiq import QPROGRAM
 
 
 class UnsupportedCircuitError(Exception):
@@ -136,6 +140,8 @@ def convert_to_mitiq(circuit: QPROGRAM) -> tuple[cirq.Circuit, str]:
             return circ
 
     else:
+        from mitiq import SUPPORTED_PROGRAM_TYPES
+
         raise UnsupportedCircuitError(
             f"Circuit from module {package} is not supported.\n\n"
             "Please register converters with register_mitiq_converters(),"
@@ -146,6 +152,8 @@ def convert_to_mitiq(circuit: QPROGRAM) -> tuple[cirq.Circuit, str]:
     try:
         mitiq_circuit = conversion_function(circuit)  # type: ignore
     except Exception:
+        from mitiq import SUPPORTED_PROGRAM_TYPES
+
         raise CircuitConversionError(
             "Circuit could not be converted to an internal Mitiq circuit. "
             "This may be because the circuit contains custom gates or Pragmas "
@@ -205,6 +213,8 @@ def convert_from_mitiq(
         conversion_function = to_openqasm
 
     else:
+        from mitiq import SUPPORTED_PROGRAM_TYPES
+
         raise UnsupportedCircuitError(
             f"Conversion to circuit type {conversion_type} is unsupported."
             f"\n\n Please register converters with"

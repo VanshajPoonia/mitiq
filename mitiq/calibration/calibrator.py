@@ -3,24 +3,20 @@
 # This source code is licensed under the GPL license (v3) found in the
 # LICENSE file in the root directory of this source tree.
 
+from __future__ import annotations
+
 import warnings
 from collections.abc import Callable, Sequence
 from enum import Enum
 from operator import itemgetter
-from typing import cast
+from typing import TYPE_CHECKING, cast
 
 import cirq
 import numpy as np
 import numpy.typing as npt
 from tabulate import tabulate
 
-from mitiq import (
-    QPROGRAM,
-    Executor,
-    MeasurementResult,
-    Observable,
-    QuantumResult,
-)
+from mitiq import Executor, MeasurementResult, Observable, QuantumResult
 from mitiq.calibration.settings import (
     ZNE_SETTINGS,
     BenchmarkProblem,
@@ -28,6 +24,9 @@ from mitiq.calibration.settings import (
     Strategy,
 )
 from mitiq.interface import convert_from_mitiq
+
+if TYPE_CHECKING:
+    from mitiq import QPROGRAM
 
 
 class MissingResultsError(Exception):

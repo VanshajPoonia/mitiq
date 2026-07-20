@@ -5,13 +5,15 @@
 
 """Extrapolation methods for Layerwise Richardson Extrapolation (LRE)"""
 
+from __future__ import annotations
+
 from collections.abc import Callable
 from functools import wraps
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
-from mitiq import QPROGRAM, Executor, Observable, QuantumResult
+from mitiq import Executor, Observable, QuantumResult
 from mitiq.lre.inference import (
     multivariate_richardson_coefficients,
 )
@@ -19,6 +21,9 @@ from mitiq.lre.multivariate_scaling import (
     multivariate_layer_scaling,
 )
 from mitiq.zne.scaling import fold_gates_at_random
+
+if TYPE_CHECKING:
+    from mitiq import QPROGRAM
 
 
 def construct_circuits(

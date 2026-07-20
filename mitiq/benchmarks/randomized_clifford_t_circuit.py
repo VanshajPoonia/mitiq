@@ -3,11 +3,17 @@
 # This source code is licensed under the GPL license (v3) found in the
 # LICENSE file in the root directory of this source tree.
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 import cirq
 import numpy as np
 
-from mitiq import QPROGRAM
 from mitiq.interface import convert_from_mitiq
+
+if TYPE_CHECKING:
+    from mitiq import QPROGRAM
 
 
 def generate_random_clifford_t_circuit(

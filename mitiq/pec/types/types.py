@@ -5,21 +5,25 @@
 
 """Types used in probabilistic error cancellation."""
 
+from __future__ import annotations
+
 import warnings
 from copy import deepcopy
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import cirq
 import numpy as np
 import numpy.typing as npt
 from cirq.value.linear_dict import _format_coefficient
 
-from mitiq import QPROGRAM
 from mitiq.interface import (
     CircuitConversionError,
     UnsupportedCircuitError,
     convert_to_mitiq,
 )
+
+if TYPE_CHECKING:
+    from mitiq import QPROGRAM
 
 
 class NoisyOperation:

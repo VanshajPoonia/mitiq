@@ -7,15 +7,16 @@
 extrapolation as defined in :cite:`Russo_2024_LRE`.
 """
 
+from __future__ import annotations
+
 import itertools
 from collections.abc import Callable
 from copy import deepcopy
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 from cirq import Circuit
 
-from mitiq import QPROGRAM
 from mitiq.interface import (
     accept_any_qprogram_as_input,
     accept_qprogram_and_validate,
@@ -23,6 +24,9 @@ from mitiq.interface import (
 from mitiq.utils import _append_measurements, _pop_measurements
 from mitiq.zne.scaling import fold_gates_at_random
 from mitiq.zne.scaling.folding import _check_foldable
+
+if TYPE_CHECKING:
+    from mitiq import QPROGRAM
 
 
 def _get_num_layers_without_measurements(input_circuit: Circuit) -> int:

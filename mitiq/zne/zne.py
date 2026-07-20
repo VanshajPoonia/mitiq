@@ -5,15 +5,21 @@
 
 """High-level zero-noise extrapolation tools."""
 
+from __future__ import annotations
+
 from collections.abc import Callable, Sequence
 from functools import wraps
+from typing import TYPE_CHECKING
 
-from mitiq import QPROGRAM, Executor, Observable, QuantumResult
+from mitiq import Executor, Observable, QuantumResult
 from mitiq.zne.inference import (
     Factory,
     RichardsonFactory,
 )
 from mitiq.zne.scaling import fold_gates_at_random
+
+if TYPE_CHECKING:
+    from mitiq import QPROGRAM
 
 
 def construct_circuits(

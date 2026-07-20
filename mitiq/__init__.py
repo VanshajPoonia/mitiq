@@ -3,14 +3,14 @@
 # This source code is licensed under the GPL license (v3) found in the
 # LICENSE file in the root directory of this source tree.
 
+from typing import TYPE_CHECKING, Any
+
 # Quantum computer input/output.
-from mitiq.typing import (
-    Bitstring,
-    MeasurementResult,
-    QPROGRAM,
-    QuantumResult,
-    SUPPORTED_PROGRAM_TYPES,
-)
+from mitiq import typing as _typing
+from mitiq.typing import Bitstring, MeasurementResult, QuantumResult
+
+if TYPE_CHECKING:
+    from mitiq.typing import QPROGRAM, SUPPORTED_PROGRAM_TYPES
 
 # Utils
 from mitiq.interface import compare_cost
@@ -36,3 +36,16 @@ from mitiq.calibration import (
     ZNE_SETTINGS,
     Settings,
 )
+
+
+# QPROGRAM and SUPPORTED_PROGRAM_TYPES are re-exported lazily so that
+# `import mitiq` doesn't trigger mitiq.typing to import every installed
+# quantum SDK. See mitiq/typing.py for the actual deferred construction.
+def __getattr__(name: str) -> Any:
+    if name in ("QPROGRAM", "SUPPORTED_PROGRAM_TYPES"):
+        return getattr(_typing, name)
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
+
+def __dir__() -> list[str]:
+    return [*globals(), "QPROGRAM", "SUPPORTED_PROGRAM_TYPES"]

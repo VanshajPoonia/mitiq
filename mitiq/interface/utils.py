@@ -7,14 +7,18 @@
 quantum circuit frameworks.
 """
 
+from __future__ import annotations
+
 from collections.abc import Sequence
-from typing import Any, Callable
+from typing import TYPE_CHECKING, Any, Callable
 
 import cirq
 from cirq.ops.measurement_gate import MeasurementGate
 
 from mitiq.interface.conversions import UnsupportedCircuitError
-from mitiq.typing import QPROGRAM
+
+if TYPE_CHECKING:
+    from mitiq.typing import QPROGRAM
 
 
 def _count_gate_arities_cirq(circuit: cirq.Circuit) -> dict[str, int]:
