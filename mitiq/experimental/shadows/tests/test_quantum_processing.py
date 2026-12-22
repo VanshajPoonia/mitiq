@@ -162,3 +162,18 @@ def test_random_pauli_measurement_output_types(
     )
     assert isinstance(shadow_outcomes[0], str)
     assert isinstance(pauli_strings[0], str)
+
+
+@pytest.mark.parametrize("bitstrings", [[[0], [1]], [[0], [0]]])
+def test_random_pauli_measurement_rejects_multiple_shots(bitstrings):
+    """Test that a multiple-shot result is rejected after the first call."""
+    calls = []
+
+    def executor(circuit: cirq.Circuit) -> MeasurementResult:
+        calls.append(circuit)
+        return MeasurementResult(bitstrings)
+
+    circuit = simple_test_circuit(cirq.LineQubit.range(1))
+    with pytest.raises(ValueError, match="for a single shot"):
+        random_pauli_measurement(circuit, 3, executor=executor)
+    assert len(calls) == 1
